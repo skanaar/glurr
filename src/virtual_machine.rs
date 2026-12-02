@@ -94,11 +94,13 @@ impl VirtualMachine {
     }
 
     pub fn debug_step(&mut self) -> bool {
+        if self.index < self.tokens.len() {
+            let token = self.tokens[self.index];
+            self.index = self.evaluate(token);
+            return true;
+        }
         if self.include_stack.len() > 0 && self.src_pointer() < self.current_source().len() {
-            if self.index < self.tokens.len() {
-                let token = self.tokens[self.index];
-                self.index = self.evaluate(token);
-            } else {
+            {
                 let src_i = self.src_pointer();
                 let raw = self.current_source()[src_i].clone();
                 let token = self.parse(&raw);
@@ -112,10 +114,13 @@ impl VirtualMachine {
     }
 
     pub fn interpret(&mut self) {
-        while self.include_stack.len() > 0 && self.src_pointer() < self.current_source().len() {
+        loop {
             while self.index < self.tokens.len() {
                 let token = self.tokens[self.index];
                 self.index = self.evaluate(token);
+            }
+            if self.include_stack.len() == 0 || self.src_pointer() >= self.current_source().len() {
+                break;
             }
             let src_i = self.src_pointer();
             let raw = self.current_source()[src_i].clone();
